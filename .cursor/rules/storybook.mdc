@@ -1,0 +1,74 @@
+---
+description: >
+  Auto-attached rule that enforces a canonical Storybook stories.tsx template
+  for React/Next.js components using TypeScript and Storybook's Meta/StoryObj types.
+globs:
+  - "**/*.stories.tsx"
+  - "**/*.stories.ts"
+alwaysApply: false
+type: "Auto Attached"
+priority: 50
+---
+
+# Storybook stories template (TypeScript + Next.js)
+
+This rule provides a preferred template and guidance for Storybook `*.stories.tsx` files,
+targeting Next.js + TypeScript components that use `@storybook/nextjs` types.
+
+## When to apply
+Automatically attached to files matching the globs above. Use when creating or updating
+component stories to ensure consistent imports, meta typing, and basic story structure.
+
+## Template
+When generating a new `*.stories.tsx` file, produce the following template as a starting point:
+
+```tsx
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import ComponentName from "./ComponentName";
+
+const meta: Meta<typeof ComponentName> = {
+  title: "components/.../ComponentName",
+  component: ComponentName,
+};
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  args: {},
+};
+```
+
+## Title path rules
+- Use the path relative to `src` for the `title`.
+- Example: `src/components/landing/common/Foo.tsx` → `"components/landing/common/Foo"`.
+
+## Text children template (for components whose main content is text children)
+- Apply when one or more of the following is true:
+  - The component accepts `children?: React.ReactNode` and is typically used as `<Button>Label</Button>`.
+  - There is no separate `label`/`text` prop and the primary usage relies on text children.
+
+```tsx
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import ComponentName from "./ComponentName";
+
+const meta: Meta<typeof ComponentName> = {
+  title: "components/.../ComponentName",
+  component: ComponentName,
+  argTypes: {
+    children: { control: "text" },
+  },
+};
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  args: { children: "" }, // Replace with a sensible default label if desired, e.g. "Submit"
+};
+```
+
+## Notes
+- If your project enables App Router globally in `/.storybook/preview.ts` (e.g., `nextjs: { appDirectory: true }`), avoid duplicating that `parameters` block in individual stories.
+- To hide `children` from Controls, use `argTypes: { children: { control: false } }`.
+- Do not pass an object to `children` (e.g., `{}`) since it is not a valid `ReactNode`. Use a string or `null` when you need an empty label.
